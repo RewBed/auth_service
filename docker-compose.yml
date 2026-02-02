@@ -1,0 +1,32 @@
+services:
+  postgres:
+    # Используем последнюю стабильную версию 18
+    image: postgres:18-alpine
+    
+    container_name:  user_db
+    
+    restart: unless-stopped
+    
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      
+    ports:
+      - "${POSTGRES_PORT}:5432"
+      
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      # (Опционально) Твои скрипты инициализации
+      # - ./init-scripts:/docker-entrypoint-initdb.d
+      
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:
+    driver: local
